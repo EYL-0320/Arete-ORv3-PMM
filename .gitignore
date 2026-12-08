@@ -1,0 +1,67 @@
+
+# ==========================================
+# STM32 Build Artifacts
+# ==========================================
+build/
+Build/
+Debug/
+Release/
+out/
+
+*.o
+*.obj
+*.d
+*.elf
+*.axf
+*.bin
+*.hex
+*.map
+*.list
+*.lst
+*.su
+
+# ==========================================
+# CMake / Ninja
+# ==========================================
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+cmake_install.cmake
+compile_commands.json
+build.ninja
+.ninja_deps
+.ninja_log
+
+# ==========================================
+# STM32CubeIDE
+# ==========================================
+.metadata/
+*.launch
+
+# ==========================================
+# VS Code Local Settings
+# ==========================================
+.vscode/settings.json
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+.venv/
+*.pyc
+
+# ==========================================
+# Windows / Linux / macOS
+# ==========================================
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*.tmp
+
+# ==========================================
+# Logs and Backup
+# ==========================================
+*.log
+*.bak
+*~
