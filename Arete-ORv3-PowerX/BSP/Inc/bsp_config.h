@@ -13,7 +13,7 @@
 /* Logical UART availability */
 #define BSP_UART_UPSTREAM_ENABLED    1U
 #define BSP_UART_DOWNSTREAM_ENABLED  1U
-#define BSP_UART_DAISY_ENABLED       0U
+#define BSP_UART_DAISY_ENABLED       1U
 
 /* CubeMX-generated UART handles */
 #define BSP_UART_UPSTREAM_HANDLE     huart1
