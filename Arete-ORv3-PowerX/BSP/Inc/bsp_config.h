@@ -20,4 +20,11 @@
 #define BSP_UART_DOWNSTREAM_HANDLE   huart3
 #define BSP_UART_DAISY_HANDLE        huart2
 
+/* Timer Configuration */
+#define BSP_TIMER_HANDLE          htim2
+#define BSP_TIMER_INSTANCE        TIM2
+#define BSP_TIMER_CLOCK_HZ        32000000U
+#define BSP_TIMER_FREQUENCY_HZ    1000000U
+#define BSP_TIMER_PERIOD          0xFFFFFFFFU
+
 #endif /* BSP_CONFIG_H */

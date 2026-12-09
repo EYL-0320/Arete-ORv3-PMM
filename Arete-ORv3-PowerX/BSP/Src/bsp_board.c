@@ -1,9 +1,15 @@
 
 #include "bsp_board.h"
 #include "bsp_uart.h"
+#include "bsp_timer.h"
 
 bool BSP_Board_Init(void)
 {
+    if (!BSP_Timer_Init())
+    {
+        return false;
+    }
+
     if (!BSP_UART_Init())
     {
         return false;
