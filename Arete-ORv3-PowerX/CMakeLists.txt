@@ -34,6 +34,13 @@ enable_language(C ASM)
 # Create an executable object type
 add_executable(${CMAKE_PROJECT_NAME})
 
+# Relink when PMM flash memory layout changes
+set_property(
+    TARGET ${CMAKE_PROJECT_NAME}
+    APPEND PROPERTY LINK_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/STM32H563xx_PMM_FLASH.ld"
+)
+
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
 
@@ -51,6 +58,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_i2c.c
     BSP/Src/bsp_gpio.c
     BSP/Src/bsp_adc.c
+    BSP/Src/bsp_flash.c
 )
 
 # Add include paths

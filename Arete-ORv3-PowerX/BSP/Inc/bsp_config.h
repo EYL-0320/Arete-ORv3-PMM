@@ -54,4 +54,53 @@
 #define BSP_ADC_RAW_MAX               4095U
 #define BSP_ADC_TIMEOUT_US            5000U
 
+
+/* Flash configuration */
+#define BSP_FLASH_BASE_ADDRESS          0x08000000U
+#define BSP_FLASH_END_ADDRESS           0x08200000U
+#define BSP_FLASH_TOTAL_SIZE            0x00200000U
+
+#define BSP_FLASH_BANK_SIZE             0x00100000U
+#define BSP_FLASH_SECTOR_SIZE           0x00002000U
+#define BSP_FLASH_SECTORS_PER_BANK      128U
+#define BSP_FLASH_PROGRAM_UNIT          16U
+
+/* PMM application flash region */
+#define BSP_FLASH_APP_START             0x08000000U
+#define BSP_FLASH_APP_END               0x081FC000U
+#define BSP_FLASH_APP_SIZE              0x001FC000U
+
+/* Reserved persistent storage regions */
+#define BSP_FLASH_STORAGE_A_START       0x081FC000U
+#define BSP_FLASH_STORAGE_A_END         0x081FE000U
+
+#define BSP_FLASH_STORAGE_B_START       0x081FE000U
+#define BSP_FLASH_STORAGE_B_END         0x08200000U
+
+#define BSP_FLASH_STORAGE_START         BSP_FLASH_STORAGE_A_START
+#define BSP_FLASH_STORAGE_END           BSP_FLASH_STORAGE_B_END
+
+#define BSP_FLASH_STORAGE_SLOT_SIZE     0x00002000U
+#define BSP_FLASH_STORAGE_SIZE          0x00004000U
+#define BSP_FLASH_STORAGE_SLOT_COUNT    2U
+
+/*
+ * Physical sector mapping assumes:
+ * - Bank swap disabled
+ * - EDATA disabled
+ * - 2 MiB main flash
+ *
+ * Hardware configuration has not yet been verified.
+ */
+#define BSP_FLASH_STORAGE_BANK          2U
+#define BSP_FLASH_STORAGE_A_SECTOR      126U
+#define BSP_FLASH_STORAGE_B_SECTOR      127U
+
+/*
+ * End addresses are exclusive.
+ * Do not enable hardware access before option-byte,
+ * protection and physical board validation.
+ */
+#define BSP_FLASH_HW_ACCESS_ENABLED     0U
+
 #endif /* BSP_CONFIG_H */

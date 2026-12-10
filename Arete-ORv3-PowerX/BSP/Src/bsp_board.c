@@ -4,6 +4,7 @@
 #include "bsp_i2c.h"
 #include "bsp_gpio.h"
 #include "bsp_adc.h"
+#include "bsp_flash.h"
 
 bool BSP_Board_Init(void)
 {
@@ -32,11 +33,10 @@ bool BSP_Board_Init(void)
         return false;
     }
 
-    /*
-     * Future BSP modules:
-     *
-     * BSP_Flash_Init();
-     */
+    if (!BSP_Flash_Init())
+    {
+        return false;
+    }
 
     return true;
 }
