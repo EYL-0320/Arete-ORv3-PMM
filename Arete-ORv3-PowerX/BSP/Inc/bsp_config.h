@@ -27,4 +27,31 @@
 #define BSP_TIMER_FREQUENCY_HZ    1000000U
 #define BSP_TIMER_PERIOD          0xFFFFFFFFU
 
+
+/* I2C configuration */
+#define BSP_I2C_SHELF_HANDLE          hi2c1
+#define BSP_I2C_BOARD_HANDLE          hi2c2
+#define BSP_I2C_DEFAULT_TIMEOUT_MS    50U
+#define BSP_I2C_DEFAULT_TRIALS        3U
+
+/* GPIO configuration */
+#define BSP_GPIO_MODULE_COUNT            6U
+#define BSP_GPIO_ADDR_ID_BITS            3U
+
+/* GPIO signal polarity */
+#define BSP_GPIO_PRESENT_ACTIVE_LOW      1U
+#define BSP_GPIO_ALERT_ACTIVE_LOW        1U
+#define BSP_GPIO_ISH_MISSING_ACTIVE_LOW  0U
+
+/* ADC configuration */
+#define BSP_ADC_HANDLE                hadc1
+#define BSP_ADC_INSTANCE              ADC1
+#define BSP_ADC_DMA_HANDLE            handle_GPDMA1_Channel4
+#define BSP_ADC_DMA_INSTANCE          GPDMA1_Channel4
+
+#define BSP_ADC_SAMPLE_COUNT          12U
+#define BSP_ADC_RESOLUTION_BITS       12U
+#define BSP_ADC_RAW_MAX               4095U
+#define BSP_ADC_TIMEOUT_US            5000U
+
 #endif /* BSP_CONFIG_H */

@@ -48,6 +48,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_timer.c
     BSP/Src/bsp_board.c
     BSP/Src/bsp_uart.c
+    BSP/Src/bsp_i2c.c
+    BSP/Src/bsp_gpio.c
+    BSP/Src/bsp_adc.c
 )
 
 # Add include paths
