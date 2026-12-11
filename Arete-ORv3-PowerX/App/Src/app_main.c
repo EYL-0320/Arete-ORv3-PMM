@@ -1,5 +1,6 @@
 #include "app_main.h"
 #include "app_config.h"
+#include "bsp_board.h"
 #include "stm32h5xx_hal.h"
 
 static uint32_t last_process_tick = 0U;
@@ -11,6 +12,9 @@ void App_Init(void)
 
 void App_Process(void)
 {
+    /* Service asynchronous BSP events on every loop. */
+    BSP_Board_Process();
+
     uint32_t current_tick = HAL_GetTick();
 
     if ((uint32_t)(current_tick - last_process_tick)
