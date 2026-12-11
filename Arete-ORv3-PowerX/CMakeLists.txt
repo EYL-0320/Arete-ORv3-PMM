@@ -59,12 +59,14 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_gpio.c
     BSP/Src/bsp_adc.c
     BSP/Src/bsp_flash.c
+    Device/Src/device_manager.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     App/Inc
     BSP/Inc
+    Device/Inc
 )
 
 # Add project symbols (macros)

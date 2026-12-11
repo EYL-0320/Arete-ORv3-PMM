@@ -1,0 +1,6 @@
+#ifndef DEVICE_CONFIG_H
+#define DEVICE_CONFIG_H
+
+#define DEVICE_MANAGER_MAX_DEVICES    16U
+
+#endif /* DEVICE_CONFIG_H */
