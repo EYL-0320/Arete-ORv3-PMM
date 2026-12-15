@@ -60,6 +60,20 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     BSP/Src/bsp_adc.c
     BSP/Src/bsp_flash.c
     Device/Src/device_manager.c
+
+    # Phase 02B: Generic ring buffer
+    Common/Src/ring_buffer.c
+
+    # Phase 02B: BSP UART transport support
+    BSP/Src/bsp_uart_io.c
+    BSP/Src/bsp_uart_event.c
+    BSP/Src/bsp_uart_quiescence.c
+
+    # Phase 02B: UART transport
+    Transport/Src/uart_transport.c
+    Transport/Src/uart_transport_hw.c
+    Transport/Src/uart_transport_event.c
+    Transport/Src/uart_transport_timeout.c
 )
 
 # Add include paths
@@ -67,6 +81,8 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     App/Inc
     BSP/Inc
     Device/Inc
+    Common/Inc
+    Transport/Inc
 )
 
 # Add project symbols (macros)
