@@ -74,6 +74,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Transport/Src/uart_transport_hw.c
     Transport/Src/uart_transport_event.c
     Transport/Src/uart_transport_timeout.c
+
+    # Phase 03: Tracked UART TX operations
+    Transport/Src/uart_transport_tx_token.c
 )
 
 # Add include paths
@@ -117,3 +120,30 @@ add_custom_command(
 
     COMMENT "Generating firmware BIN and HEX files"
 )
+
+# ============================================================
+# Phase 03 - Modbus RTU software protocol layer
+# Compiled but not activated by Application.
+# Hardware timing provider remains unqualified.
+# ============================================================
+
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_crc16.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_rtu.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_timing.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_function.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_client.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_server.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_exception.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_frame_assembler.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_tx_guard.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_transport_binding.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_rx_adapter.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Src/modbus_client_runtime.c"
+)
+
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus/Inc"
+)
+
+# End Phase 03 Modbus integration

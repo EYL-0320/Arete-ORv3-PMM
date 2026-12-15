@@ -61,6 +61,9 @@ typedef struct
 
     UART_Transport_Deadline_t fault_deadline;
     size_t active_tx_length;
+
+    UART_Transport_TxTokenTracker_t tx_tracker;
+    bool tracked_tx_active;
     uint32_t observed_event_drops;
 
     bool running;
@@ -158,8 +161,21 @@ static UART_Transport_Result_t reject_tx(
     return record(p, result);
 }
 
+static void fail_tracked_tx(TransportPort_t *p)
+{
+    if (p->tx_tracker.current.state ==
+        UART_TRANSPORT_TX_TOKEN_PENDING)
+    {
+        (void)UART_Transport_TxToken_Fail(
+            &p->tx_tracker,
+            p->tx_tracker.current.token,
+            UART_Transport_HW_GetTimeUs());
+    }
+}
+
 static void discard_tx_queue(TransportPort_t *p)
 {
+    fail_tracked_tx(p);
     add_counter(&p->stats.tx_discarded_bytes,
                 RingBuffer_GetUsed(&p->tx_ring));
 
@@ -633,6 +649,41 @@ static void consume_event(
                 break;
             }
 
+            if (p->tracked_tx_active)
+            {
+                /*
+                 * Reject a callback timestamp outside
+                 * the active operation deadline window.
+                 * Timestamp is publication time, not
+                 * independent hardware provenance.
+                 */
+                if (!p->tx_deadline.active ||
+                    ((uint32_t)(event->timestamp_us -
+                                p->tx_deadline.start_us) >=
+                     p->tx_deadline.duration_us))
+                {
+                    fail_tracked_tx(p);
+
+                    enter_fault(
+                        p,
+                        UART_TRANSPORT_ERROR_TX_TIMEOUT,
+                        UART_TRANSPORT_TIMEOUT);
+
+                    break;
+                }
+
+                if (!UART_Transport_TxToken_Complete(
+                        &p->tx_tracker,
+                        p->tx_tracker.current.token,
+                        event->timestamp_us))
+                {
+                    invalid_event(p);
+                    break;
+                }
+            }
+
+            p->tracked_tx_active = false;
+
             add_counter(
                 &p->stats.tx_completed_bytes,
                 p->active_tx_length);
@@ -772,6 +823,10 @@ static void schedule_tx(TransportPort_t *p)
     p->active_tx_length = length;
     p->tx_owned = true;
 
+    p->tracked_tx_active =
+        p->tx_tracker.current.state ==
+        UART_TRANSPORT_TX_TOKEN_PENDING;
+
     p->status.tx_state = UART_TRANSPORT_TX_ACTIVE;
 
     if (!UART_Transport_Deadline_Start(
@@ -881,6 +936,9 @@ static void service_abort(
         add_counter(
             &p->stats.tx_aborted_operations,
             1U);
+
+        fail_tracked_tx(p);
+        p->tracked_tx_active = false;
 
         p->active_tx_length = 0U;
         p->tx_abort_confirmed = false;
@@ -1256,6 +1314,8 @@ UART_Transport_Result_t UART_Transport_Init(void)
 
         memset(p, 0, sizeof(*p));
 
+        UART_Transport_TxToken_Init(&p->tx_tracker);
+
         if (!UART_Transport_ConfigGet(
                 (UART_Transport_Port_t)i, &p->config))
         {
@@ -1598,7 +1658,194 @@ UART_Transport_Result_t UART_Transport_SubmitTx(
         return reject_tx(p, UART_TRANSPORT_INVALID_STATE);
     }
 
+    if (p->tx_tracker.current.state !=
+        UART_TRANSPORT_TX_TOKEN_IDLE)
+    {
+        return reject_tx(p, UART_TRANSPORT_BUSY);
+    }
+
     return enqueue_tx(p, data, length);
+}
+
+UART_Transport_Result_t UART_Transport_SubmitTxTracked(
+    UART_Transport_Port_t port,
+    const uint8_t *data,
+    size_t length,
+    UART_Transport_TxToken_t *token)
+{
+    UART_Transport_Result_t result = check_port(port);
+
+    if (result != UART_TRANSPORT_OK)
+    {
+        return result;
+    }
+
+    TransportPort_t *p = &ports[port];
+
+    if ((data == NULL) ||
+        (token == NULL) ||
+        (length == 0U) ||
+        (length > p->config.max_tx_frame_size))
+    {
+        return reject_tx(
+            p, UART_TRANSPORT_INVALID_ARGUMENT);
+    }
+
+    if (!p->status.available)
+    {
+        return reject_tx(
+            p, UART_TRANSPORT_NOT_AVAILABLE);
+    }
+
+    if (!p->running ||
+        p->stop_requested ||
+        (p->status.error_flags !=
+         UART_TRANSPORT_ERROR_NONE))
+    {
+        return reject_tx(
+            p, UART_TRANSPORT_INVALID_STATE);
+    }
+
+    if (p->tx_owned ||
+        p->tracked_tx_active ||
+        (p->frame_count != 0U) ||
+        (p->status.tx_state != UART_TRANSPORT_TX_IDLE) ||
+        (p->tx_tracker.current.state !=
+         UART_TRANSPORT_TX_TOKEN_IDLE))
+    {
+        return reject_tx(p, UART_TRANSPORT_BUSY);
+    }
+
+    if (RingBuffer_GetUsed(&p->tx_ring) != 0U)
+    {
+        enter_fault(
+            p,
+            UART_TRANSPORT_ERROR_INTERNAL,
+            UART_TRANSPORT_INTERNAL_ERROR);
+
+        return reject_tx(
+            p, UART_TRANSPORT_INTERNAL_ERROR);
+    }
+
+    if (RingBuffer_GetFree(&p->tx_ring) < length)
+    {
+        return reject_tx(p, UART_TRANSPORT_NO_SPACE);
+    }
+
+    UART_Transport_TxToken_t candidate;
+
+    if (!UART_Transport_TxToken_Begin(
+            &p->tx_tracker, &candidate))
+    {
+        return reject_tx(
+            p, UART_TRANSPORT_NOT_AVAILABLE);
+    }
+
+    result = enqueue_tx(p, data, length);
+
+    if (result != UART_TRANSPORT_OK)
+    {
+        /*
+         * No token has been published to the caller.
+         * Preserve sequence monotonicity.
+         */
+        fail_tracked_tx(p);
+
+        (void)UART_Transport_TxToken_Release(
+            &p->tx_tracker, candidate);
+
+        return result;
+    }
+
+    *token = candidate;
+
+    return UART_TRANSPORT_OK;
+}
+
+UART_Transport_Result_t UART_Transport_GetTxCompletion(
+    UART_Transport_Port_t port,
+    UART_Transport_TxToken_t token,
+    UART_Transport_TxTokenResult_t *completion)
+{
+    const UART_Transport_Result_t result =
+        check_port(port);
+
+    if (result != UART_TRANSPORT_OK)
+    {
+        return result;
+    }
+
+    if ((completion == NULL) ||
+        (token == UART_TRANSPORT_TX_TOKEN_INVALID))
+    {
+        return UART_TRANSPORT_INVALID_ARGUMENT;
+    }
+
+    if (!UART_Transport_TxToken_Get(
+            &ports[port].tx_tracker,
+            token,
+            completion))
+    {
+        return UART_TRANSPORT_NO_DATA;
+    }
+
+    return UART_TRANSPORT_OK;
+}
+
+UART_Transport_Result_t UART_Transport_ReleaseTxCompletion(
+    UART_Transport_Port_t port,
+    UART_Transport_TxToken_t token)
+{
+    const UART_Transport_Result_t result =
+        check_port(port);
+
+    if (result != UART_TRANSPORT_OK)
+    {
+        return result;
+    }
+
+    if (token == UART_TRANSPORT_TX_TOKEN_INVALID)
+    {
+        return UART_TRANSPORT_INVALID_ARGUMENT;
+    }
+
+    TransportPort_t *p = &ports[port];
+    UART_Transport_TxTokenResult_t completion;
+
+    if (!UART_Transport_TxToken_Get(
+            &p->tx_tracker, token, &completion))
+    {
+        return UART_TRANSPORT_NO_DATA;
+    }
+
+    if ((completion.state ==
+         UART_TRANSPORT_TX_TOKEN_PENDING) ||
+        p->tx_owned ||
+        p->tracked_tx_active ||
+        (p->frame_count != 0U) ||
+        (p->active_tx_length != 0U))
+    {
+        return UART_TRANSPORT_BUSY;
+    }
+
+    if (p->fault_quarantined ||
+        p->fault_shutdown_failed)
+    {
+        return UART_TRANSPORT_NOT_AVAILABLE;
+    }
+
+    if (!UART_Transport_HW_CheckTxBarrier(port))
+    {
+        return UART_TRANSPORT_BUSY;
+    }
+
+    if (!UART_Transport_TxToken_Release(
+            &p->tx_tracker, token))
+    {
+        return UART_TRANSPORT_INVALID_STATE;
+    }
+
+    return UART_TRANSPORT_OK;
 }
 
 UART_Transport_Result_t UART_Transport_GetStatus(

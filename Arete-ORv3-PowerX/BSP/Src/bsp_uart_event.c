@@ -1,4 +1,5 @@
 #include "bsp_uart_event.h"
+#include "bsp_timer.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -102,18 +103,24 @@ static void publish(
         return;
     }
 
+    uint32_t previous = enter_critical();
+
+    /*
+     * Capture the timestamp inside the same critical
+     * section used to publish the event.
+     * BSP timer initialization must precede UART use.
+     */
     const UART_Transport_Event_t event =
     {
         .type = type,
         .rx_size = size,
-        .raw_error = error
+        .raw_error = error,
+        .timestamp_us = BSP_Timer_GetUs()
     };
-
-    uint32_t previous = enter_critical();
 
     /*
      * Push records overflow and dropped events.
-     * No hardware calls inside the critical section.
+     * Only a bounded timer register read is added.
      */
     (void)UART_Transport_EventQueue_Push(
         &queues[index], &event);

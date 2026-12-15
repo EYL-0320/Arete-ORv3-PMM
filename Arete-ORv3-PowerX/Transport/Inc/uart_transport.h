@@ -2,6 +2,7 @@
 #define UART_TRANSPORT_H
 
 #include "uart_transport_types.h"
+#include "uart_transport_tx_token.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -108,6 +109,37 @@ UART_Transport_Result_t UART_Transport_SubmitTx(
     UART_Transport_Port_t port,
     const uint8_t *data,
     size_t length);
+
+/*
+ * Submit one exclusively tracked TX operation.
+ * Legacy TX must be idle and its queue empty.
+ * Output token is unchanged on rejection.
+ * OK means accepted, not transmitted.
+ */
+UART_Transport_Result_t UART_Transport_SubmitTxTracked(
+    UART_Transport_Port_t port,
+    const uint8_t *data,
+    size_t length,
+    UART_Transport_TxToken_t *token);
+
+/*
+ * Query a retained operation result.
+ * Token identity is local to the selected port.
+ * Pending and terminal results are returned with OK.
+ */
+UART_Transport_Result_t UART_Transport_GetTxCompletion(
+    UART_Transport_Port_t port,
+    UART_Transport_TxToken_t token,
+    UART_Transport_TxTokenResult_t *completion);
+
+/*
+ * Release a terminal result only after TX ownership
+ * and the hardware barrier permit release.
+ * Does not recover a faulted port.
+ */
+UART_Transport_Result_t UART_Transport_ReleaseTxCompletion(
+    UART_Transport_Port_t port,
+    UART_Transport_TxToken_t token);
 
 /*
  * Copy a coherent software status snapshot.

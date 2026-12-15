@@ -29,6 +29,13 @@ typedef struct
     UART_Transport_EventType_t type;
     uint16_t rx_size;
     uint32_t raw_error;
+
+    /*
+     * Event publication timestamp from the BSP timer.
+     * This is not an exact wire-edge timestamp.
+     * RX chunk timestamps do not establish RTU silence.
+     */
+    uint32_t timestamp_us;
 } UART_Transport_Event_t;
 
 /*
