@@ -1834,10 +1834,16 @@ UART_Transport_Result_t UART_Transport_ReleaseTxCompletion(
         return UART_TRANSPORT_NOT_AVAILABLE;
     }
 
-    if (!UART_Transport_HW_CheckTxBarrier(port))
-    {
-        return UART_TRANSPORT_BUSY;
-    }
+    /*
+     * Releasing a terminal software completion record does
+     * not start hardware or transfer buffer ownership.
+     *
+     * RS485 RX may already be armed. The full directional
+     * barrier remains required before the next hardware TX.
+     *
+     * Pending operations and quarantined faults are rejected
+     * by the ownership and fault checks above.
+     */
 
     if (!UART_Transport_TxToken_Release(
             &p->tx_tracker, token))

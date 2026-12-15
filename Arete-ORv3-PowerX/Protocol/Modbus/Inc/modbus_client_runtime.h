@@ -1,6 +1,7 @@
 #ifndef MODBUS_CLIENT_RUNTIME_H
 #define MODBUS_CLIENT_RUNTIME_H
 
+#include "uart_transport_tx_token.h"
 #include "modbus_client.h"
 #include "modbus_transport_binding.h"
 
@@ -22,7 +23,7 @@ typedef struct
 {
     Modbus_Client_t client;
     Modbus_TransportBinding_t *binding;
-    uint32_t active_token;
+    UART_Transport_TxToken_t active_token;
     bool initialized;
     bool fault;
 } Modbus_ClientRuntime_t;
@@ -35,7 +36,7 @@ bool Modbus_ClientRuntime_Init(
 
 Modbus_Result_t Modbus_ClientRuntime_Begin(
     Modbus_ClientRuntime_t *runtime,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t now_us,
     uint32_t tx_timeout_us,
     uint32_t response_timeout_us,
@@ -50,7 +51,7 @@ Modbus_Result_t Modbus_ClientRuntime_Begin(
 
 Modbus_Result_t Modbus_ClientRuntime_CompleteTx(
     Modbus_ClientRuntime_t *runtime,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t completed_us);
 
 Modbus_Result_t Modbus_ClientRuntime_AcceptResponse(

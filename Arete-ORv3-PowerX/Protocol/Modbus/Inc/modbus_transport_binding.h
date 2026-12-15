@@ -1,6 +1,7 @@
 #ifndef ARETE_MODBUS_TRANSPORT_BINDING_H
 #define ARETE_MODBUS_TRANSPORT_BINDING_H
 
+#include "uart_transport_tx_token.h"
 #include "modbus_frame_assembler.h"
 #include "modbus_tx_guard.h"
 #include "uart_transport_types.h"
@@ -34,7 +35,7 @@ typedef struct
     Modbus_FrameAssembler_t assembler;
     Modbus_TxGuard_t tx_guard;
 
-    uint32_t last_token;
+    UART_Transport_TxToken_t last_token;
     bool initialized;
 
 } Modbus_TransportBinding_t;
@@ -80,13 +81,13 @@ Modbus_Result_t Modbus_TransportBinding_TakeFrame(
  */
 Modbus_Result_t Modbus_TransportBinding_BeginTx(
     Modbus_TransportBinding_t *binding,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t now_us,
     uint32_t timeout_us);
 
 Modbus_Result_t Modbus_TransportBinding_CompleteTx(
     Modbus_TransportBinding_t *binding,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t completed_us);
 
 Modbus_Result_t Modbus_TransportBinding_Process(

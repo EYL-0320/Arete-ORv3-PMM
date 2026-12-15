@@ -23,7 +23,7 @@ void Modbus_TxGuard_Invalidate(
 
 Modbus_Result_t Modbus_TxGuard_Begin(
     Modbus_TxGuard_t *guard,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t now_us,
     uint32_t timeout_us)
 {
@@ -87,7 +87,7 @@ Modbus_Result_t Modbus_TxGuard_Process(
 
 Modbus_Result_t Modbus_TxGuard_Complete(
     Modbus_TxGuard_t *guard,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t completed_us)
 {
     if (guard == NULL)

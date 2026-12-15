@@ -191,7 +191,7 @@ Modbus_Result_t Modbus_TransportBinding_TakeFrame(
 
 Modbus_Result_t Modbus_TransportBinding_BeginTx(
     Modbus_TransportBinding_t *binding,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t now_us,
     uint32_t timeout_us)
 {
@@ -230,7 +230,7 @@ Modbus_Result_t Modbus_TransportBinding_BeginTx(
 
 Modbus_Result_t Modbus_TransportBinding_CompleteTx(
     Modbus_TransportBinding_t *binding,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t completed_us)
 {
     const Modbus_Result_t state =

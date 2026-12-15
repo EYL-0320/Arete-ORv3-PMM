@@ -63,7 +63,7 @@ void Modbus_ClientRuntime_Invalidate(
 
 Modbus_Result_t Modbus_ClientRuntime_Begin(
     Modbus_ClientRuntime_t *runtime,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t now_us,
     uint32_t tx_timeout_us,
     uint32_t response_timeout_us,
@@ -144,7 +144,7 @@ Modbus_Result_t Modbus_ClientRuntime_Begin(
 
 Modbus_Result_t Modbus_ClientRuntime_CompleteTx(
     Modbus_ClientRuntime_t *runtime,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t completed_us)
 {
     Modbus_Result_t result = runtime_check(runtime);

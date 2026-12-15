@@ -1,6 +1,7 @@
 #ifndef ARETE_MODBUS_TX_GUARD_H
 #define ARETE_MODBUS_TX_GUARD_H
 
+#include "uart_transport_tx_token.h"
 #include "modbus_client.h"
 
 #ifdef __cplusplus
@@ -20,7 +21,7 @@ typedef struct
 {
     Modbus_TxGuardState_t state;
 
-    uint32_t token;
+    UART_Transport_TxToken_t token;
     uint32_t started_us;
     uint32_t timeout_us;
 
@@ -39,7 +40,7 @@ void Modbus_TxGuard_Init(
  */
 Modbus_Result_t Modbus_TxGuard_Begin(
     Modbus_TxGuard_t *guard,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t now_us,
     uint32_t timeout_us);
 
@@ -49,7 +50,7 @@ Modbus_Result_t Modbus_TxGuard_Begin(
  */
 Modbus_Result_t Modbus_TxGuard_Complete(
     Modbus_TxGuard_t *guard,
-    uint32_t token,
+    UART_Transport_TxToken_t token,
     uint32_t completed_us);
 
 Modbus_Result_t Modbus_TxGuard_Process(
