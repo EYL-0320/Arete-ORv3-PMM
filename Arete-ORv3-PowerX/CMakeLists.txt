@@ -165,3 +165,14 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # USER CODE END DaisyChain
+
+# USER CODE BEGIN DaisyChainB
+# Protocol-independent address candidate modules.
+# Production address allocation remains disabled.
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Src/daisy_address.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Src/daisy_topology.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Src/daisy_allocation.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Src/daisy_address_runtime.c
+)
+# USER CODE END DaisyChainB
