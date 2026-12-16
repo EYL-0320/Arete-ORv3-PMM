@@ -134,7 +134,7 @@ UART_Transport_Result_t UART_Transport_GetTxCompletion(
 
 /*
  * Release a terminal result only after TX ownership
- * and the hardware barrier permit release.
+ * and the transport ownership and fault checks permit release. The hardware TX barrier is required before the next hardware TX.
  * Does not recover a faulted port.
  */
 UART_Transport_Result_t UART_Transport_ReleaseTxCompletion(
