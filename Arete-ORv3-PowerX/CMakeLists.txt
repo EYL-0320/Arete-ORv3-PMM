@@ -147,3 +147,21 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # End Phase 03 Modbus integration
+
+
+# USER CODE BEGIN DaisyChain
+# Phase04 A Track: compile-only identity foundation.
+# No hardware provider, wire protocol or runtime activation.
+
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Src/daisy_identity.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Src/daisy_node.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Src/daisy_monitor.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Src/daisy_runtime.c
+)
+
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Inc
+)
+
+# USER CODE END DaisyChain
