@@ -23,6 +23,9 @@
 /* USER CODE BEGIN Includes */
 #include "app_main.h"
 #include "bsp_board.h"
+#if PMM_USE_FREERTOS
+#include "pmm_rtos.h"
+#endif
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -100,7 +103,14 @@ int main(void)
   MPU_Config();
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+#if PMM_USE_FREERTOS
+  if (HAL_Init() != HAL_OK)
+  {
+    Error_Handler();
+  }
+#else
   HAL_Init();
+#endif
 
   /* USER CODE BEGIN Init */
 
@@ -131,7 +141,12 @@ int main(void)
       Error_Handler();
   }
 
+#if PMM_USE_FREERTOS
+  PMM_RTOS_Start();
+  Error_Handler(); /* No fall-through into the bare-metal loop. */
+#else
   App_Init();
+#endif
 
   /* USER CODE END 2 */
 

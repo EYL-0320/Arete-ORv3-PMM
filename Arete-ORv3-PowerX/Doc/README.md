@@ -79,3 +79,5 @@
 - [14-security/limits.md](14-security/limits.md)
 - [15-maintenance/handover.md](15-maintenance/handover.md)
 - [16-roadmap/open-items.md](16-roadmap/open-items.md)
+
+- [17-freertos/README.md](17-freertos/README.md) — FreeRTOS 移植、建置與驗證

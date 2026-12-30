@@ -184,7 +184,11 @@
   */
 
 #define  VDD_VALUE                  3300UL /*!< Value of VDD in mv */
+#if PMM_USE_FREERTOS
+#define TICK_INT_PRIORITY           (4UL)   /*!< TIM6 HAL tick; no RTOS API in this ISR */
+#else
 #define  TICK_INT_PRIORITY          (15UL)  /*!< tick interrupt priority (lowest by default) */
+#endif
 #define  USE_RTOS                   0U
 #define  PREFETCH_ENABLE            0U               /*!< Enable prefetch */
 

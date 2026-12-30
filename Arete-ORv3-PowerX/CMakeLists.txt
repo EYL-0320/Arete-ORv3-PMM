@@ -176,3 +176,25 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Protocol/DaisyChain/Src/daisy_address_runtime.c
 )
 # USER CODE END DaisyChainB
+
+# PMM FreeRTOS integration (vendor kernel V11.1.0).
+# Explicit OFF preserves the original bare-metal build.
+option(PMM_USE_FREERTOS "Run PMM using FreeRTOS" ON)
+if(PMM_USE_FREERTOS)
+    set(FREERTOS_PORT GCC_ARM_CM33_NTZ_NONSECURE)
+    # Static-only configuration: no heap_x implementation.
+    unset(FREERTOS_HEAP CACHE)
+    unset(FREERTOS_HEAP)
+    add_library(freertos_config INTERFACE)
+    target_include_directories(freertos_config INTERFACE
+        "${CMAKE_CURRENT_SOURCE_DIR}/RTOS/Inc")
+    add_subdirectory(Middlewares/Third_Party/FreeRTOS-Kernel)
+    target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+        RTOS/Src/pmm_rtos.c
+        RTOS/Src/pmm_hal_timebase.c)
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE PMM_USE_FREERTOS=1)
+    target_compile_definitions(STM32_Drivers PRIVATE PMM_USE_FREERTOS=1)
+    target_link_libraries(${CMAKE_PROJECT_NAME} freertos_kernel)
+else()
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE PMM_USE_FREERTOS=0)
+endif()
